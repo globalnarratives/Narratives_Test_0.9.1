@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+
+{% block title %}Article Details{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>Article Details</h1>
+    <div>
+        <a href="{{ url_for('article_dashboard') }}" class="btn">← Back to Dashboard</a>
+    </div>
+</div>
+
+<div class="card">
+    <div style="margin-bottom: 1rem;">
+        <strong>Published Date:</strong> {{ article.published_date.strftime('%Y-%m-%d') }}
+    </div>
+   
+    <div style="margin-bottom: 1rem;">
+        <strong>Title:</strong><br>
+        {{ article.title }}
+    </div>
+   
+    {% if article.summary %}
+    <div style="margin-bottom: 1rem;">
+        <strong>Summary:</strong><br>
+        {{ article.summary }}
+    </div>
+    {% endif %}
+   
+    {% if article.source_name %}
+    <div style="margin-bottom: 1rem;">
+        <strong>Source:</strong> {{ article.source_name }}
+    </div>
+    {% endif %}
+   
+    <div style="margin-bottom: 1rem;">
+        <strong>Batch ID:</strong> {{ article.batch_id or 'N/A' }}
+    </div>
+   
+    <div style="margin-bottom: 1rem;">
+        <strong>Status:</strong>
+        <span class="{% if article.is_processed %}status-imported{% else %}status-pending{% endif %}">
+            {{ 'Processed' if article.is_processed else 'Pending' }}
+        </span>
+    </div>
+   
+    <div style="margin-bottom: 1rem;">
+        <strong>Ingested At:</strong> {{ article.ingested_at.strftime('%Y-%m-%d %H:%M') }}
+    </div>
+   
+    {% if article.url %}
+    <div style="margin-bottom: 1rem;">
+        <strong>URL:</strong> <a href="{{ article.url }}" target="_blank">{{ article.url }}</a>
+    </div>
+    {% endif %}
+</div>
+
+<!-- Action Buttons -->
+<div style="margin-top: 2rem;">
+    {% if article.processing_status != 'imported' %}
+    <a href="{{ url_for('create_event', article_id=article.id) }}" 
+       class="btn btn-success" 
+       style="margin-right: 1rem;">
+        Create Event from This Article
+    </a>
+    
+    <form method="POST" 
+          action="{{ url_for('mark_article_processed', article_id=article.id) }}" 
+          style="display: inline;">
+        <button type="submit" class="btn">Mark as Processed (Skip)</button>
+    </form>
+    {% else %}
+    <div class="card" style="background-color: #d4edda; border-color: #c3e6cb;">
+        <p style="margin: 0;">
+            <strong>✓ This article has been processed.</strong>
+            {% if article.final_event_id %}
+            <a href="{{ url_for('view_event', event_id=article.final_event_id) }}" class="btn" style="margin-left: 1rem;">
+                View Created Event
+            </a>
+            {% endif %}
+        </p>
+    </div>
+    {% endif %}
+</div>
+
+{% endblock %}

@@ -1,0 +1,168 @@
+{% extends "base.html" %}
+
+{% block title %}{{ scenario.name[:50] }}... - Global Narratives{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Scenario Details</h1>
+    <div class="button-group">
+        <a href="/scenario/{{ scenario.id }}/edit" class="btn">Edit</a>
+        {% if not scenario.is_resolved %}
+            <a href="/event/assign-to-scenario/{{ scenario.id }}" class="btn btn-success">Assign Events</a>
+        {% endif %}
+        <a href="/scenarios" class="btn btn-secondary">Back to Scenarios</a>
+    </div>
+</div>
+
+<div class="card">
+    <h2>{{ scenario.name }}</h2>
+    
+    <div class="form-grid" style="margin-top: 1.5rem;">
+        <div>
+            <strong>Status:</strong>
+            {% if scenario.is_active %}
+                <span class="scenario-status status-active">ACTIVE</span>
+            {% elif scenario.is_resolved %}
+                <span class="scenario-status status-resolved">RESOLVED</span>
+            {% else %}
+                <span class="scenario-status status-expired">EXPIRED</span>
+            {% endif %}
+        </div>
+        
+        <div>
+            <strong>Resolution Date:</strong>
+            {{ scenario.resolution_date.strftime('%Y-%m-%d') }}
+            {% if scenario.days_until_resolution > 0 %}
+                <small class="text-muted">({{ scenario.days_until_resolution }} days remaining)</small>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="form-grid" style="margin-top: 1rem;">
+        <div>
+            <strong>Current Probability:</strong>
+            {{ (scenario.current_probability * 100)|round(1) }}%
+        </div>
+        
+        <div>
+            <strong>Start Probability:</strong>
+            {{ (scenario.start_probability * 100)|round(1) }}%
+        </div>
+    </div>
+
+    <div class="form-grid" style="margin-top: 1rem;">
+        <div>
+            <strong>Total Change:</strong>
+            {{ (scenario.probability_change * 100)|round(1) }}%
+        </div>
+        
+        <div>
+            <strong>Events Assigned:</strong>
+            {{ scenario.total_events }}
+        </div>
+    </div>
+
+    {% if scenario.description %}
+    <div style="margin-top: 1.5rem;">
+        <strong>Description:</strong>
+        <p style="margin-top: 0.5rem; color: #b0b0b0;">{{ scenario.description }}</p>
+    </div>
+    {% endif %}
+
+    <div style="margin-top: 1.5rem;">
+        <strong>Created:</strong>
+        {{ scenario.date_created.strftime('%Y-%m-%d at %H:%M') }}
+        {% if scenario.created_by %}by {{ scenario.created_by }}{% endif %}
+    </div>
+</div>
+
+{% if recent_assignments %}
+<div class="card">
+    <h2>Recent Event Assignments</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Event</th>
+                <th>Weight</th>
+                <th>Direction</th>
+                <th>Probability Impact</th>
+                <th>Reasoning</th>
+                <th>Assigned</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for assignment in recent_assignments %}
+            <tr>
+                <td style="max-width: 300px;">
+                    <strong>{{ assignment.event.headline }}</strong>
+                    <br><small class="text-muted">{{ assignment.event.date_occurred.strftime('%Y-%m-%d') }}</small>
+                </td>
+                <td>
+                    {% if assignment.weight > 0 %}+{% endif %}{{ assignment.weight }}
+                </td>
+                <td>{{ assignment.direction }}</td>
+                <td>
+                    {% if assignment.probability_change %}
+                        {% if assignment.probability_change > 0 %}+{% endif %}{{ (assignment.probability_change * 100)|round(2) }}%
+                    {% else %}
+                        <span class="text-muted">Pending</span>
+                    {% endif %}
+                </td>
+                <td style="max-width: 250px;">
+                    {% if assignment.reasoning %}
+                        {{ assignment.reasoning[:100] }}
+                        {% if assignment.reasoning|length > 100 %}...{% endif %}
+                    {% else %}
+                        <span class="text-muted">No reasoning provided</span>
+                    {% endif %}
+                </td>
+                <td>{{ assignment.assignment_date.strftime('%Y-%m-%d') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <h2>No Event Assignments Yet</h2>
+    <p class="text-muted">
+        This scenario hasn't had any events assigned to it yet. Assign events with weights (-7 to +7) to track how they influence the probability of this scenario.
+    </p>
+    {% if not scenario.is_resolved %}
+    <div style="margin-top: 1rem;">
+        <a href="/event/assign-to-scenario/{{ scenario.id }}" class="btn btn-success">Assign First Event</a>
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+{% if scenario.narratives %}
+<div class="card">
+    <h2>Associated Narratives</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Region</th>
+                <th>Type</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for narrative in scenario.narratives %}
+            <tr>
+                <td><strong>{{ narrative.code }}</strong></td>
+                <td>{{ narrative.name }}</td>
+                <td>{{ narrative.region }}</td>
+                <td>{{ narrative.type }}</td>
+                <td>
+                    <a href="/narrative/{{ narrative.id }}" class="btn">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Article Dashboard - Global Narratives</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <style>
+        .article-grid {
+            background: #ffffff;
+            border: 1px solid #e0e0e0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .article-grid-header {
+            display: grid;
+            grid-template-columns: 110px 2fr 120px 3fr 80px 110px 60px;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            background: #f5f5f5;
+            border-bottom: 2px solid #bdbdbd;
+            font-weight: 600;
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            color: #333;
+        }
+        .article-grid-row {
+            display: grid;
+            grid-template-columns: 110px 2fr 120px 3fr 80px 110px 60px;
+            gap: 0.5rem;
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid #e0e0e0;
+            font-size: 0.9rem;
+            transition: background-color 0.15s;
+            cursor: pointer;
+        }
+        .article-grid-row:hover {
+            background: #fafafa;
+        }
+        .article-grid-row:last-child {
+            border-bottom: none;
+        }
+        .article-cell {
+            overflow: hidden;
+            text-overflow: ellipsis;
+            white-space: nowrap;
+        }
+        .article-cell-summary {
+            white-space: normal;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+        .article-date {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.85rem;
+            color: #616161;
+        }
+        .article-source {
+            font-weight: 600;
+            color: #1976d2;
+        }
+        .article-url {
+            font-size: 0.8rem;
+            color: #757575;
+        }
+        .article-url a {
+            color: #1976d2;
+            text-decoration: none;
+        }
+        .article-url a:hover {
+            text-decoration: underline;
+        }
+        .article-ingested {
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.8rem;
+            color: #9e9e9e;
+        }
+        .article-title {
+            font-weight: 500;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('list_institutions') }}">Institutions</a>
+            <a href="{{ url_for('list_actors') }}">Actors</a>
+            <a href="{{ url_for('list_narratives') }}">Narratives</a>
+            <a href="{{ url_for('article_dashboard') }}" class="active">Articles</a>
+        </nav>
+
+        <header class="page-header">
+            <div>
+                <h1>Article Dashboard</h1>
+                <p class="text-muted">{{ articles|length }} unprocessed articles</p>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="content">
+            {% if articles %}
+                <div class="article-grid">
+                    <div class="article-grid-header">
+                        <div>Published</div>
+                        <div>Title</div>
+                        <div>Source</div>
+                        <div>Summary</div>
+                        <div>Link</div>
+                        <div>Ingested</div>
+                        <div>Action</div>
+                    </div>
+                    
+                    {% for article in articles %}
+                    <div class="article-grid-row" onclick="window.location.href='{{ url_for('view_article', article_id=article.id) }}'">
+                        <div class="article-cell article-date">
+                            {{ article.published_date.strftime('%Y-%m-%d') }}<br>
+                            <span style="font-size: 0.75rem;">{{ article.published_date.strftime('%H:%M') }}</span>
+                        </div>
+                        <div class="article-cell article-title">
+                            {{ article.title }}
+                        </div>
+                        <div class="article-cell article-source">
+                            {{ article.source_name }}
+                        </div>
+                        <div class="article-cell article-cell-summary">
+                            {{ article.summary[:200] if article.summary else 'No summary available' }}
+                        </div>
+                        <div class="article-cell article-url">
+                            <a href="{{ article.url }}" target="_blank" onclick="event.stopPropagation()">Source</a>
+                        </div>
+                        <div class="article-cell article-ingested">
+                            {{ article.ingested_at.strftime('%Y-%m-%d') }}<br>
+                            <span style="font-size: 0.7rem;">{{ article.ingested_at.strftime('%H:%M') }}</span>
+                        </div>
+                        <div class="article-cell">
+                            <a href="{{ url_for('view_article', article_id=article.id) }}" 
+                               class="btn btn-primary" 
+                               style="padding: 0.3rem 0.6rem; font-size: 0.8rem;"
+                               onclick="event.stopPropagation()">View</a>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            {% else %}
+                <div class="card">
+                    <h3>No unprocessed articles</h3>
+                    <p class="text-muted">All articles have been reviewed and processed.</p>
+                    <p>Run the data ingestion engine to collect new articles from RSS feeds and APIs.</p>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

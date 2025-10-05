@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit {{ narrative.name }} - Global Narratives</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('list_institutions') }}">Institutions</a>
+            <a href="{{ url_for('list_actors') }}">Actors</a>
+            <a href="{{ url_for('list_narratives') }}">Narratives</a>
+            <a href="{{ url_for('list_events') }}">Events</a>
+        </nav>
+
+        <header class="page-header">
+            <h1>Edit Narrative</h1>
+            <a href="{{ url_for('view_narrative', id=narrative.id) }}" class="btn btn-secondary">Back to Narrative</a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="content">
+            <div class="card">
+                <form method="POST">
+                    
+                    <div class="form-group">
+                        <label for="name">Narrative Name</label>
+                        <input type="text" name="name" id="name" value="{{ narrative.name }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="code">Narrative Code</label>
+                        <input type="text" name="code" id="code" value="{{ narrative.code }}" required>
+                        <small class="text-muted">Format: N.REGION.DOMAIN.NUMBER (e.g., N.NEA.ECO.001)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="region">Region</label>
+                        <input type="text" name="region" id="region" value="{{ narrative.region }}" required>
+                        <small class="text-muted">e.g., NEA (Northeast Asia), SEA (Southeast Asia), SAM (South America)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="type">Domain/Type</label>
+                        <input type="text" name="type" id="type" value="{{ narrative.type }}" required>
+                        <small class="text-muted">e.g., ECO (Economics), POL (Politics), HYC (Hydrocarbons)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="objective_category_tier1">Objective Category (Tier 1)</label>
+                        <input type="text" name="objective_category_tier1" id="objective_category_tier1" 
+                               value="{{ narrative.objective_category_tier1 }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="objective_category_tier2">Objective Category (Tier 2)</label>
+                        <input type="text" name="objective_category_tier2" id="objective_category_tier2" 
+                               value="{{ narrative.objective_category_tier2 or '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description">Description</label>
+                        <textarea name="description" id="description" rows="4">{{ narrative.description or '' }}</textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date_started">Date Started</label>
+                        <input type="date" name="date_started" id="date_started" 
+                               value="{{ narrative.date_started.strftime('%Y-%m-%d') if narrative.date_started else '' }}">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="principal_actors">Principal Actors</label>
+                        <select name="principal_actors" id="principal_actors" multiple size="8">
+                            {% for actor in actors %}
+                                <option value="{{ actor.id }}" 
+                                    {% if actor in narrative.principal_actors %}selected{% endif %}>
+                                    {{ actor.last_name.upper() }}, {{ actor.first_name }} - {{ actor.affiliation.name }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Hold Ctrl/Cmd to select multiple actors</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="scenarios">Associated Scenarios</label>
+                        <select name="scenarios" id="scenarios" multiple size="8">
+                            {% for scenario in scenarios %}
+                                <option value="{{ scenario.id }}"
+                                    {% if scenario in narrative.scenarios %}selected{% endif %}>
+                                    {{ scenario.name }} ({{ scenario.resolution_date.strftime('%Y-%m-%d') }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">Hold Ctrl/Cmd to select multiple scenarios</small>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">Update Narrative</button>
+                        <a href="{{ url_for('view_narrative', id=narrative.id) }}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

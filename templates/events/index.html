@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+
+{% block title %}Events{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>All Events</h1>
+</div>
+
+{% if events %}
+<div class="card">
+    <table>
+        <thead>
+            <tr>
+                <th>Event Code</th>
+                <th>Date</th>
+                <th>Description</th>
+                <th>Action</th>
+                <th>Actors</th>
+                <th>Scenarios</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for event in events %}
+            <tr>
+                <td style="font-family: monospace;">{{ event.event_code }}</td>
+                <td>{{ event.date_occurred.strftime('%Y-%m-%d') }}</td>
+                <td>{{ event.description }}</td>
+                <td style="font-family: monospace;">{{ event.core_action }}</td>
+                <td>{{ event.actors|length }}</td>
+                <td>{{ event.scenario_assignments|length }}</td>
+                <td>
+                    <a href="{{ url_for('view_event', event_id=event.id) }}" class="btn">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <h2>No Events Yet</h2>
+    <p style="color: #666;">
+        Events are created from articles in the article dashboard.
+    </p>
+    <div style="margin-top: 1rem;">
+        <a href="{{ url_for('article_dashboard') }}" class="btn btn-success">Go to Article Dashboard</a>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

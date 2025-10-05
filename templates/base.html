@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Global Narratives v0.9.1{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <header>
+        <div class="header-content">
+            <div class="logo">Global Narratives</div>
+            <nav style="background-color: #2c3e50; padding: 1rem 2rem;">
+            <div style="display: flex; gap: 2rem; align-items: center;">
+                <a href="/" style="color: white; text-decoration: none; font-weight: bold; font-size: 1.2rem;">
+                    Global Narratives
+                </a>
+                <div style="display: flex; gap: 1.5rem;">
+                    <a href="/article-dashboard" style="color: white; text-decoration: none;">Articles</a>
+                    <a href="/events" style="color: white; text-decoration: none;">Events</a>
+                    <a href="/scenarios" style="color: white; text-decoration: none;">Scenarios</a>
+                    <a href="/narratives" style="color: white; text-decoration: none;">Narratives</a>
+                    <a href="/actors" style="color: white; text-decoration: none;">Actors</a>
+                    <a href="/institutions" style="color: white; text-decoration: none;">Institutions</a>
+                </div>
+            </div>
+        </nav>
+        </div>
+    </header>
+    <main class="container">
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="flash-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+        <!-- Page Content -->
+        {% block content %}{% endblock %}
+    </main>
+    <footer class="footer">
+        <div class="container">
+            Global Narratives v0.9.1 - Analytical Framework for Political Dynamics
+        </div>
+    </footer>
+</body>
+</html>

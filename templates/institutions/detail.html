@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ institution.name }} - Global Narratives</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('list_institutions') }}">Institutions</a>
+            <a href="{{ url_for('list_actors') }}">Actors</a>
+            <a href="{{ url_for('list_narratives') }}">Narratives</a>
+            <a href="{{ url_for('list_events') }}">Events</a>
+        </nav>
+
+        <header class="page-header">
+            <h1>{{ institution.name }}</h1>
+            <div class="header-actions">
+                <a href="{{ url_for('edit_institution', id=institution.id) }}" class="btn btn-primary">Edit Institution</a>
+                <a href="{{ url_for('list_institutions') }}" class="btn btn-secondary">Back to Institutions</a>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="content">
+            <div class="detail-card">
+                <h2>Institution Details</h2>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Name:</label>
+                        <span>{{ institution.name }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Country:</label>
+                        <span>{{ institution.country }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Description:</label>
+                        <span>{{ institution.description or 'No description provided' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Created:</label>
+                        <span>{{ institution.date_created.strftime('%Y-%m-%d %H:%M') }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Total Actors:</label>
+                        <span>{{ institution.actors|length }}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="detail-card">
+                <div class="card-header">
+                    <h2>Affiliated Actors</h2>
+                    <a href="{{ url_for('create_actor') }}" class="btn btn-sm btn-primary">Add New Actor</a>
+                </div>
+                
+                {% if institution.actors %}
+                    <div class="table-container">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Name</th>
+                                    <th>Title</th>
+                                    <th>Created</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for actor in institution.actors %}
+                                <tr>
+                                    <td>
+                                        <a href="{{ url_for('view_actor', id=actor.id) }}" class="link-primary">
+                                            {{ actor.last_name.upper() }}, {{ actor.first_name }}
+                                        </a>
+                                    </td>
+                                    <td>{{ actor.title or 'No title specified' }}</td>
+                                    <td>{{ actor.date_created.strftime('%Y-%m-%d') }}</td>
+                                    <td class="action-buttons">
+                                        <a href="{{ url_for('view_actor', id=actor.id) }}" class="btn btn-sm btn-secondary">View</a>
+                                        <a href="{{ url_for('edit_actor', id=actor.id) }}" class="btn btn-sm btn-outline">Edit</a>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <div class="empty-state">
+                        <p>No actors affiliated with this institution yet.</p>
+                        <a href="{{ url_for('create_actor') }}" class="btn btn-primary">Add First Actor</a>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</body>
+</html>

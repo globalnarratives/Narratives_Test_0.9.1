@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ actor.last_name.upper() }}, {{ actor.first_name }} - Global Narratives</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('list_institutions') }}">Institutions</a>
+            <a href="{{ url_for('list_actors') }}">Actors</a>
+            <a href="{{ url_for('list_narratives') }}">Narratives</a>
+            <a href="{{ url_for('list_events') }}">Events</a>
+        </nav>
+
+        <header class="page-header">
+            <h1>{{ actor.last_name.upper() }}, {{ actor.first_name }}</h1>
+            <div class="header-actions">
+                <a href="{{ url_for('edit_actor', id=actor.id) }}" class="btn btn-primary">Edit Actor</a>
+                <a href="{{ url_for('list_actors') }}" class="btn btn-secondary">Back to Actors</a>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="content">
+            <div class="card">
+                <h2>Actor Details</h2>
+                <div class="detail-grid">
+                    <div class="detail-item">
+                        <label>Full Name:</label>
+                        <span>{{ actor.first_name }} {{ actor.last_name }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Title:</label>
+                        <span>{{ actor.title or 'No title specified' }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Institution:</label>
+                        <span>
+                            <a href="{{ url_for('view_institution', id=actor.affiliation.id) }}">
+                                {{ actor.affiliation.name }}
+                            </a>
+                        </span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Country:</label>
+                        <span>{{ actor.affiliation.country }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Created:</label>
+                        <span>{{ actor.date_created.strftime('%Y-%m-%d %H:%M') }}</span>
+                    </div>
+                    <div class="detail-item">
+                        <label>Display Format:</label>
+                        <span>{{ actor.last_name.upper() }}, {{ actor.first_name }} - {{ actor.affiliation.name }}{% if actor.title %} / {{ actor.title }}{% endif %}</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="card">
+                <h2>Associated Narratives</h2>
+                {% if actor.narratives %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Code</th>
+                                <th>Name</th>
+                                <th>Region</th>
+                                <th>Type</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for narrative in actor.narratives %}
+                            <tr>
+                                <td>{{ narrative.code }}</td>
+                                <td>
+                                    <a href="{{ url_for('view_narrative', id=narrative.id) }}">
+                                        {{ narrative.name }}
+                                    </a>
+                                </td>
+                                <td>{{ narrative.region }}</td>
+                                <td>{{ narrative.type }}</td>
+                                <td>
+                                    <a href="{{ url_for('view_narrative', id=narrative.id) }}" class="btn btn-secondary">View</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-muted">No narratives associated with this actor yet.</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h2>Delete Actor</h2>
+                <p class="text-muted">Delete this actor. This action cannot be undone.</p>
+                <form method="POST" action="{{ url_for('delete_actor', id=actor.id) }}" 
+                      onsubmit="return confirm('Are you sure you want to delete {{ actor.last_name.upper() }}, {{ actor.first_name }}? This action cannot be undone.');">
+                    <button type="submit" class="btn btn-danger">Delete Actor</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

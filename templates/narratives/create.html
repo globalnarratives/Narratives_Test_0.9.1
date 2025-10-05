@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create New Narrative - Global Narratives</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('list_institutions') }}">Institutions</a>
+            <a href="{{ url_for('list_actors') }}">Actors</a>
+            <a href="{{ url_for('list_narratives') }}">Narratives</a>
+            <a href="{{ url_for('list_events') }}">Events</a>
+        </nav>
+
+        <header class="page-header">
+            <h1>Create New Narrative</h1>
+            <a href="{{ url_for('list_narratives') }}" class="btn btn-secondary">Back to Narratives</a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="content">
+            <div class="form-container">
+                <form method="POST" class="form">
+                    
+                    <div class="form-group">
+                        <label for="name" class="form-label">Narrative Name</label>
+                        <input type="text" name="name" id="name" class="form-control" 
+                               placeholder="e.g., Asian Wheezle Shortage" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="code" class="form-label">Narrative Code</label>
+                        <input type="text" name="code" id="code" class="form-control" 
+                               placeholder="e.g., N.NEA.ECO.001" required>
+                        <small class="form-help">Format: N.REGION.DOMAIN.NUMBER (e.g., N.NEA.ECO.001)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="region" class="form-label">Region</label>
+                        <input type="text" name="region" id="region" class="form-control" 
+                               placeholder="e.g., NEA, SEA, SAM" required>
+                        <small class="form-help">e.g., NEA (Northeast Asia), SEA (Southeast Asia), SAM (South America)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="type" class="form-label">Domain/Type</label>
+                        <input type="text" name="type" id="type" class="form-control" 
+                               placeholder="e.g., ECO, POL, HYC" required>
+                        <small class="form-help">e.g., ECO (Economics), POL (Politics), HYC (Hydrocarbons)</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="objective_category_tier1" class="form-label">Objective Category (Tier 1)</label>
+                        <input type="text" name="objective_category_tier1" id="objective_category_tier1" class="form-control" 
+                               placeholder="Primary objective category" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="objective_category_tier2" class="form-label">Objective Category (Tier 2)</label>
+                        <input type="text" name="objective_category_tier2" id="objective_category_tier2" class="form-control" 
+                               placeholder="Secondary objective category (optional)">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea name="description" id="description" class="form-control" rows="4" 
+                                  placeholder="Describe the narrative..."></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="date_started" class="form-label">Date Started</label>
+                        <input type="date" name="date_started" id="date_started" class="form-control">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="principal_actors" class="form-label">Principal Actors</label>
+                        <select name="principal_actors" id="principal_actors" class="form-control" multiple>
+                            {% for actor in actors %}
+                                <option value="{{ actor.id }}">{{ actor.last_name.upper() }}, {{ actor.first_name }} - {{ actor.affiliation.name }}</option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-help">Hold Ctrl/Cmd to select multiple actors</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="scenarios" class="form-label">Associated Scenarios</label>
+                        <select name="scenarios" id="scenarios" class="form-control" multiple>
+                            {% for scenario in scenarios %}
+                                <option value="{{ scenario.id }}">{{ scenario.name }} ({{ scenario.resolution_date.strftime('%Y-%m-%d') }})</option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-help">Hold Ctrl/Cmd to select multiple scenarios</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Create Narrative</button>
+                        <a href="{{ url_for('list_narratives') }}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="preview-card">
+                <h3>Narrative Code Format</h3>
+                <p>Format: <strong>N.REGION.DOMAIN.NUMBER</strong></p>
+                <ul>
+                    <li><strong>Regions:</strong> NEA (Northeast Asia), SEA (Southeast Asia), SAM (South America)</li>
+                    <li><strong>Domains:</strong> ECO (Economics), POL (Politics), HYC (Hydrocarbons)</li>
+                    <li><strong>Example:</strong> N.NEA.ECO.001 - Asian Wheezle Shortage</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

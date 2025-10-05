@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit {{ actor.first_name }} {{ actor.last_name }} - Global Narratives</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('list_institutions') }}">Institutions</a>
+            <a href="{{ url_for('list_actors') }}">Actors</a>
+            <a href="{{ url_for('list_narratives') }}">Narratives</a>
+            <a href="{{ url_for('list_events') }}">Events</a>
+        </nav>
+
+        <header class="page-header">
+            <h1>Edit Actor</h1>
+            <a href="{{ url_for('view_actor', id=actor.id) }}" class="btn btn-secondary">Back to Actor</a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="content">
+            <div class="card">
+                <form method="POST">
+                    
+                    <div class="form-group">
+                        <label for="first_name">First Name</label>
+                        <input type="text" name="first_name" id="first_name" value="{{ actor.first_name }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="last_name">Last Name</label>
+                        <input type="text" name="last_name" id="last_name" value="{{ actor.last_name }}" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="title">Title/Position</label>
+                        <input type="text" name="title" id="title" value="{{ actor.title or '' }}">
+                        <small class="text-muted">Optional - e.g., "Minister", "CEO", "General Secretary"</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="institution_id">Institution</label>
+                        <select name="institution_id" id="institution_id" required>
+                            <option value="">Select an institution...</option>
+                            {% for institution in institutions %}
+                                <option value="{{ institution.id }}" 
+                                    {% if institution.id == actor.affiliation_id %}selected{% endif %}>
+                                    {{ institution.name }} ({{ institution.country }})
+                                </option>
+                            {% endfor %}
+                        </select>
+                        <small class="text-muted">
+                            Don't see the institution you need? 
+                            <a href="{{ url_for('create_institution') }}" target="_blank">Create a new institution</a>
+                        </small>
+                    </div>
+
+                    <div class="button-group">
+                        <button type="submit" class="btn btn-primary">Update Actor</button>
+                        <a href="{{ url_for('view_actor', id=actor.id) }}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

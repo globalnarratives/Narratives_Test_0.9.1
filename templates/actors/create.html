@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Actor - Global Narratives</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('list_institutions') }}">Institutions</a>
+            <a href="{{ url_for('list_actors') }}">Actors</a>
+            <a href="{{ url_for('list_narratives') }}">Narratives</a>
+            <a href="{{ url_for('list_events') }}">Events</a>
+        </nav>
+
+        <header class="page-header">
+            <h1>Add New Actor</h1>
+            <a href="{{ url_for('list_actors') }}" class="btn btn-secondary">Back to Actors</a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="content">
+            <div class="form-container">
+                <form method="POST" class="form">
+                    
+                    <div class="form-group">
+                        <label for="first_name" class="form-label">First Name</label>
+                        <input type="text" name="first_name" id="first_name" class="form-control" 
+                               placeholder="e.g., Dorge" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="last_name" class="form-label">Last Name</label>
+                        <input type="text" name="last_name" id="last_name" class="form-control" 
+                               placeholder="e.g., Simpletone" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="title" class="form-label">Title/Position</label>
+                        <input type="text" name="title" id="title" class="form-control" 
+                               placeholder="e.g., Seat Member (optional)">
+                        <small class="form-help">Optional - e.g., "Minister", "CEO", "General Secretary"</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="institution_id" class="form-label">Institution</label>
+                        <select name="institution_id" id="institution_id" class="form-control" required>
+                            <option value="">Select an institution...</option>
+                            {% for institution in institutions %}
+                                <option value="{{ institution.id }}">{{ institution.name }} ({{ institution.country }})</option>
+                            {% endfor %}
+                        </select>
+                        <small class="form-help">
+                            Don't see the institution you need? 
+                            <a href="{{ url_for('create_institution') }}" target="_blank">Create a new institution</a>
+                        </small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Create Actor</button>
+                        <a href="{{ url_for('list_actors') }}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+
+            <div class="preview-card">
+                <h3>Preview Format</h3>
+                <p>Your actor will be displayed as:</p>
+                <div class="format-example">
+                    <strong>LASTNAME, Firstname - Institution Name / Title</strong>
+                </div>
+                <p><small>Example: SIMPLETONE, Dorge - Board of Wheezles / Seat Member</small></p>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Narratives - Global Narratives</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('list_institutions') }}">Institutions</a>
+            <a href="{{ url_for('list_actors') }}">Actors</a>
+            <a href="{{ url_for('list_narratives') }}" class="active">Narratives</a>
+            <a href="{{ url_for('list_events') }}">Events</a>
+        </nav>
+
+        <header class="page-header">
+            <h1>Narratives</h1>
+            <a href="{{ url_for('create_narrative') }}" class="btn btn-primary">Create New Narrative</a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="content">
+            {% if narratives %}
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Code</th>
+                            <th>Name</th>
+                            <th>Region</th>
+                            <th>Type</th>
+                            <th>Objective (Tier 1)</th>
+                            <th>Principal Actors</th>
+                            <th>Scenarios</th>
+                            <th>Created</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for narrative in narratives %}
+                        <tr>
+                            <td>
+                                <a href="{{ url_for('view_narrative', id=narrative.id) }}">
+                                    {{ narrative.code }}
+                                </a>
+                            </td>
+                            <td>
+                                <a href="{{ url_for('view_narrative', id=narrative.id) }}">
+                                    {{ narrative.name }}
+                                </a>
+                            </td>
+                            <td>{{ narrative.region }}</td>
+                            <td>{{ narrative.type }}</td>
+                            <td>{{ narrative.objective_category_tier1 }}</td>
+                            <td>{{ narrative.principal_actors|length }} actor(s)</td>
+                            <td>{{ narrative.scenarios|length }} scenario(s)</td>
+                            <td>{{ narrative.date_created.strftime('%Y-%m-%d') }}</td>
+                            <td class="button-group">
+                                <a href="{{ url_for('view_narrative', id=narrative.id) }}" class="btn btn-secondary">View</a>
+                                <a href="{{ url_for('edit_narrative', id=narrative.id) }}" class="btn btn-secondary">Edit</a>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            {% else %}
+                <div class="card">
+                    <h3>No narratives yet</h3>
+                    <p class="text-muted">Create your first narrative to start organizing events and scenarios.</p>
+                    <a href="{{ url_for('create_narrative') }}" class="btn btn-primary">Create New Narrative</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

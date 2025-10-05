@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add New Institution - Global Narratives</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('list_institutions') }}">Institutions</a>
+            <a href="{{ url_for('list_actors') }}">Actors</a>
+            <a href="{{ url_for('list_narratives') }}">Narratives</a>
+            <a href="{{ url_for('list_events') }}">Events</a>
+        </nav>
+
+        <header class="page-header">
+            <h1>Add New Institution</h1>
+            <a href="{{ url_for('list_institutions') }}" class="btn btn-secondary">Back to Institutions</a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="content">
+            <div class="form-container">
+                <form method="POST" class="form">
+                    
+                    <div class="form-group">
+                        <label for="name" class="form-label">Institution Name</label>
+                        <input type="text" name="name" id="name" class="form-control" 
+                               placeholder="e.g., Board of Wheezles" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="country" class="form-label">Country of Affiliation</label>
+                        <input type="text" name="country" id="country" class="form-control" 
+                               placeholder="e.g., Japan" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea name="description" id="description" class="form-control" rows="3"
+                                  placeholder="Describe the institution..."></textarea>
+                        <small class="form-help">Optional - provide additional details about the institution</small>
+                    </div>
+
+                    <div class="form-actions">
+                        <button type="submit" class="btn btn-primary">Create Institution</button>
+                        <a href="{{ url_for('list_institutions') }}" class="btn btn-secondary">Cancel</a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

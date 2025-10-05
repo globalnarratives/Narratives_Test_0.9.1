@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block title %}Create Scenario - Global Narratives{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Create New Scenario</h1>
+    <a href="/scenarios" class="btn btn-secondary">Back to Scenarios</a>
+</div>
+
+<div class="card">
+    <h2>Scenario Details</h2>
+    <p class="text-muted">
+        Create a binary, falsifiable prediction with a specific resolution date. 
+        Example: "Shigeru Ishiba will not be Prime Minister of Japan on January 1, 2026"
+    </p>
+    
+    <form method="POST">
+        <div class="form-group">
+            <label for="name">Scenario Statement *</label>
+            <textarea 
+                id="name" 
+                name="name" 
+                placeholder="Enter a clear, binary prediction that can be resolved as true or false..."
+                required
+                style="min-height: 80px;">{{ request.form.get('name', '') }}</textarea>
+            <small class="text-muted">
+                Should be phrased as a statement that will be clearly true or false on the resolution date.
+            </small>
+        </div>
+
+        <div class="form-grid">
+            <div class="form-group">
+                <label for="start_probability">Initial Probability *</label>
+                <input 
+                    type="number" 
+                    id="start_probability" 
+                    name="start_probability" 
+                    min="0" 
+                    max="1" 
+                    step="0.001" 
+                    value="{{ request.form.get('start_probability', '0.500') }}"
+                    required>
+                <small class="text-muted">
+                    Enter as decimal (0.000 to 1.000). Example: 0.253 for 25.3% probability
+                </small>
+            </div>
+
+            <div class="form-group">
+                <label for="resolution_date">Resolution Date *</label>
+                <input 
+                    type="date" 
+                    id="resolution_date" 
+                    name="resolution_date" 
+                    value="{{ request.form.get('resolution_date', '') }}"
+                    required>
+                <small class="text-muted">
+                    Date when the scenario can be definitively resolved as true or false
+                </small>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label for="description">Additional Context</label>
+            <textarea 
+                id="description" 
+                name="description" 
+                placeholder="Optional: Provide additional context, background, or clarification about this scenario..."
+                style="min-height: 100px;">{{ request.form.get('description', '') }}</textarea>
+            <small class="text-muted">
+                Optional explanation or context for the scenario (not part of the prediction itself)
+            </small>
+        </div>
+
+        <div class="button-group">
+            <button type="submit" class="btn btn-success">Create Scenario</button>
+            <a href="/scenarios" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

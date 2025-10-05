@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard - Global Narratives{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1>Dashboard</h1>
+    <div class="button-group">
+        <a href="/scenario/new" class="btn btn-success">New Scenario</a>
+        <a href="/narrative/new" class="btn btn-success">New Narrative</a>
+        <a href="/actor/new" class="btn btn-success">New Actor</a>
+        <a href="/institution/new" class="btn btn-success">New Institution</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.scenario_count }}</div>
+        <div class="stat-label">Scenarios</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.active_scenario_count }}</div>
+        <div class="stat-label">Active Scenarios</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.narrative_count }}</div>
+        <div class="stat-label">Narratives</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.event_count }}</div>
+        <div class="stat-label">Events</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.actor_count }}</div>
+        <div class="stat-label">Actors</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">{{ stats.institution_count }}</div>
+        <div class="stat-label">Institutions</div>
+    </div>
+</div>
+
+{% if scenarios %}
+<div class="card">
+    <h2>Recent Scenarios</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Scenario</th>
+                <th>Status</th>
+                <th>Current Probability</th>
+                <th>Resolution Date</th>
+                <th>Events</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for scenario in scenarios %}
+            <tr>
+                <td>
+                    <strong>{{ scenario.name[:80] }}</strong>
+                    {% if scenario.name|length > 80 %}...{% endif %}
+                </td>
+                <td>
+                    {% if scenario.is_active %}
+                        <span class="scenario-status status-active">ACTIVE</span>
+                    {% elif scenario.is_resolved %}
+                        <span class="scenario-status status-resolved">RESOLVED</span>
+                    {% else %}
+                        <span class="scenario-status status-expired">EXPIRED</span>
+                    {% endif %}
+                </td>
+                <td>
+                    {{ (scenario.current_probability * 100)|round(1) }}%
+                </td>
+                <td>{{ scenario.resolution_date.strftime('%Y-%m-%d') }}</td>
+                <td>{{ scenario.total_events }}</td>
+                <td>
+                    <a href="/scenario/{{ scenario.id }}" class="btn">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="card">
+    <h2>No Scenarios Yet</h2>
+    <p class="text-muted">Get started by creating your first scenario. Scenarios are binary, time-bound predictions that help measure the influence of events within narratives.</p>
+    <div style="margin-top: 1rem;">
+        <a href="/scenario/new" class="btn btn-success">Create First Scenario</a>
+    </div>
+</div>
+{% endif %}
+
+{% if narratives %}
+<div class="card">
+    <h2>Recent Narratives</h2>
+    <table>
+        <thead>
+            <tr>
+                <th>Code</th>
+                <th>Name</th>
+                <th>Region</th>
+                <th>Type</th>
+                <th>Scenarios</th>
+                <th>Events</th>
+                <th>Created</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for narrative in narratives %}
+            <tr>
+                <td><strong>{{ narrative.code }}</strong></td>
+                <td>{{ narrative.name }}</td>
+                <td>{{ narrative.region }}</td>
+                <td>{{ narrative.type }}</td>
+                <td>{{ narrative.active_scenarios_count }} / {{ narrative.scenarios|length }}</td>
+                <td>{{ narrative.date_created.strftime('%Y-%m-%d') }}</td>
+                <td>
+                    <a href="/narrative/{{ narrative.id }}" class="btn">View</a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Institutions - Global Narratives</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('list_institutions') }}" class="active">Institutions</a>
+            <a href="{{ url_for('list_actors') }}">Actors</a>
+            <a href="{{ url_for('list_narratives') }}">Narratives</a>
+            <a href="{{ url_for('list_events') }}">Events</a>
+        </nav>
+
+        <header class="page-header">
+            <h1>Institutions</h1>
+            <a href="{{ url_for('create_institution') }}" class="btn btn-primary">Add New Institution</a>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="content">
+            {% if institutions %}
+                <div class="table-container">
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Institution Name</th>
+                                <th>Country</th>
+                                <th>Affiliated Actors</th>
+                                <th>Created</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for institution in institutions %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('view_institution', id=institution.id) }}" class="link-primary">
+                                        {{ institution.name }}
+                                    </a>
+                                </td>
+                                <td>{{ institution.country }}</td>
+                                <td>
+                                    <span class="badge">{{ institution.actors|length }} actor(s)</span>
+                                </td>
+                                <td>{{ institution.date_created.strftime('%Y-%m-%d') }}</td>
+                                <td class="action-buttons">
+                                    <a href="{{ url_for('view_institution', id=institution.id) }}" class="btn btn-sm btn-secondary">View</a>
+                                    <a href="{{ url_for('edit_institution', id=institution.id) }}" class="btn btn-sm btn-outline">Edit</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            {% else %}
+                <div class="empty-state">
+                    <h3>No institutions yet</h3>
+                    <p>Create your first institution to start organizing actors.</p>
+                    <a href="{{ url_for('create_institution') }}" class="btn btn-primary">Add New Institution</a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,167 @@
+{% extends "base.html" %}
+
+{% block title %}Create Event{% endblock %}
+
+{% block content %}
+<h1>Create Event from Article</h1>
+
+<!-- Article Information (Read-Only Display) -->
+<div class="card" style="background-color: #f8f9fa; margin-bottom: 2rem;">
+    <h2>Source Article</h2>
+    <div style="margin-bottom: 1rem;">
+        <strong>Date:</strong> {{ article.published_date.strftime('%Y-%m-%d') }}
+    </div>
+    <div style="margin-bottom: 1rem;">
+        <strong>Headline:</strong><br>
+        {{ article.title }}
+    </div>
+    {% if article.description %}
+    <div style="margin-bottom: 1rem;">
+        <strong>Description:</strong><br>
+        {{ article.title }}
+    </div>
+    {% endif %}
+    {% if article.source %}
+    <div style="margin-bottom: 1rem;">
+        <strong>Source:</strong> {{ article.source }}
+    </div>
+    {% endif %}
+</div>
+
+<!-- Event Creation Form -->
+<form method="POST" action="{{ url_for('create_event', article_id=article.id) }}">
+    <div class="card">
+        <h2>Event Details</h2>
+        
+        <!-- Event Code (Read-Only) -->
+        <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">
+                Event Code
+            </label>
+            <div style="padding: 0.5rem; background-color: #e9ecef; border-radius: 4px; font-family: monospace;">
+                {{ event_code }}
+            </div>
+            <small style="color: #666;">Auto-generated based on date and sequence</small>
+        </div>
+        
+        <!-- Description -->
+        <div style="margin-bottom: 1.5rem;">
+            <label for="description" style="display: block; margin-bottom: 0.5rem; font-weight: bold;">
+                Description <span style="color: red;">*</span>
+            </label>
+            <input type="text" 
+                   id="description" 
+                   name="description" 
+                   maxlength="100" 
+                   required
+                   style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+            <small style="color: #666;">Maximum 100 characters</small>
+        </div>
+        
+        <!-- Core Action -->
+        <div style="margin-bottom: 1.5rem;">
+            <label for="core_action" style="display: block; margin-bottom: 0.5rem; font-weight: bold;">
+                Core Action <span style="color: red;">*</span>
+            </label>
+            <input type="text" 
+                   id="core_action" 
+                   name="core_action" 
+                   maxlength="6" 
+                   required
+                   style="width: 200px; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px; font-family: monospace;">
+            <small style="color: #666;">Maximum 6 characters</small>
+        </div>
+        
+        <!-- Core Actors -->
+        <div style="margin-bottom: 1.5rem;">
+            <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">
+                Core Actors
+            </label>
+            <select name="actor_ids" 
+                    multiple 
+                    size="10"
+                    style="width: 100%; padding: 0.5rem; border: 1px solid #ddd; border-radius: 4px;">
+                {% for actor in actors %}
+                <option value="{{ actor.id }}">
+                    {{ actor.full_name }}{% if actor.title %} - {{ actor.title }}{% endif %}
+                </option>
+                {% endfor %}
+            </select>
+            <small style="color: #666;">Hold Ctrl/Cmd to select multiple actors</small>
+        </div>
+    </div>
+    
+    <!-- Scenario Assignments -->
+    <div class="card">
+        <h2>Scenario Assignments (Optional)</h2>
+        <p style="color: #666; margin-bottom: 1rem;">
+            Assign this event to scenarios and specify how it affects their probabilities.
+        </p>
+        
+        <div id="scenario-assignments">
+            <!-- Initial assignment row -->
+            <div class="scenario-assignment-row" style="margin-bottom: 1rem; padding: 1rem; border: 1px solid #ddd; border-radius: 4px;">
+                <div style="margin-bottom: 0.5rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Scenario</label>
+                    <select name="scenario_ids" style="width: 100%; padding: 0.5rem;">
+                        <option value="">-- Select Scenario --</option>
+                        {% for scenario in scenarios %}
+                        <option value="{{ scenario.id }}">{{ scenario.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div style="margin-bottom: 0.5rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Weight (-7 to +7)</label>
+                    <input type="number" 
+                           name="weights" 
+                           min="-7" 
+                           max="7" 
+                           value="0"
+                           style="width: 100px; padding: 0.5rem;">
+                </div>
+                
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Reasoning (Optional)</label>
+                    <input type="text" 
+                           name="reasonings" 
+                           maxlength="100"
+                           style="width: 100%; padding: 0.5rem;">
+                </div>
+            </div>
+        </div>
+        
+        <button type="button" 
+                onclick="addScenarioAssignment()" 
+                class="btn"
+                style="margin-top: 1rem;">
+            + Add Another Scenario
+        </button>
+    </div>
+    
+    <!-- Submit Button -->
+    <div style="margin-top: 2rem;">
+        <button type="submit" class="btn btn-success" style="margin-right: 1rem;">Create Event</button>
+        <a href="{{ url_for('view_article', article_id=article.id) }}" class="btn">Cancel</a>
+    </div>
+</form>
+
+<script>
+function addScenarioAssignment() {
+    const container = document.getElementById('scenario-assignments');
+    const newRow = document.querySelector('.scenario-assignment-row').cloneNode(true);
+    
+    // Clear values in the cloned row
+    newRow.querySelectorAll('select, input').forEach(field => {
+        if (field.type === 'number') {
+            field.value = '0';
+        } else {
+            field.value = '';
+        }
+    });
+    
+    container.appendChild(newRow);
+}
+</script>
+
+{% endblock %}

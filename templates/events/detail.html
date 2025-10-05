@@ -1,0 +1,172 @@
+{% extends "base.html" %}
+
+{% block title %}Event {{ event.event_code }}{% endblock %}
+
+{% block content %}
+<div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+    <h1>Event {{ event.event_code }}</h1>
+    <div>
+        <a href="{{ url_for('events_index') }}" class="btn">← Back to Events</a>
+    </div>
+</div>
+
+<!-- Event Details -->
+<div class="card">
+    <h2>Event Information</h2>
+    
+    <div style="margin-bottom: 1rem;">
+        <strong>Event Code:</strong> 
+        <span style="font-family: monospace;">{{ event.event_code }}</span>
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+        <strong>Date Occurred:</strong> {{ event.date_occurred.strftime('%Y-%m-%d') }}
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+        <strong>Description:</strong><br>
+        {{ event.description }}
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+        <strong>Core Action:</strong> 
+        <span style="font-family: monospace;">{{ event.core_action }}</span>
+    </div>
+    
+    <div style="margin-bottom: 1rem;">
+        <strong>Created:</strong> {{ event.date_created.strftime('%Y-%m-%d %H:%M') }}
+    </div>
+</div>
+
+<!-- Core Actors -->
+<div class="card">
+    <h2>Core Actors</h2>
+    {% if event.actors %}
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Title</th>
+                <th>Affiliation</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for actor in event.actors %}
+            <tr>
+                <td>{{ actor.display_name }}</td>
+                <td>{{ actor.title or '-' }}</td>
+                <td>{{ actor.affiliation.name if actor.affiliation else '-' }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color: #666;">No actors assigned to this event.</p>
+    {% endif %}
+</div>
+
+<!-- Source Article -->
+{% if event.source_article %}
+<div class="card">
+    <h2>Source Article</h2>
+    <div style="margin-bottom: 1rem;">
+        <strong>Date:</strong> {{ event.source_article.date_occurred.strftime('%Y-%m-%d') }}
+    </div>
+    <div style="margin-bottom: 1rem;">
+        <strong>Headline:</strong><br>
+        {{ event.source_article.headline }}
+    </div>
+    {% if event.source_article.description %}
+    <div style="margin-bottom: 1rem;">
+        <strong>Description:</strong><br>
+        {{ event.source_article.description }}
+    </div>
+    {% endif %}
+    {% if event.source_article.source %}
+    <div>
+        <strong>Source:</strong> {{ event.source_article.source }}
+    </div>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Scenario Assignments -->
+<div class="card">
+    <h2>Scenario Assignments</h2>
+    
+    {% if event.scenario_assignments %}
+    <table>
+        <thead>
+            <tr>
+                <th>Scenario</th>
+                <th>Weight</th>
+                <th>Reasoning</th>
+                <th>Assigned</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for assignment in event.scenario_assignments %}
+            <tr>
+                <td>
+                    <a href="{{ url_for('view_scenario', id=assignment.scenario.id) }}">
+                        {{ assignment.scenario.name }}
+                    </a>
+                </td>
+                <td style="text-align: center; font-weight: bold; font-family: monospace;">
+                    {{ assignment.weight_display }}
+                </td>
+                <td>{{ assignment.reasoning or '-' }}</td>
+                <td>{{ assignment.assignment_date.strftime('%Y-%m-%d') }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="color: #666; margin-bottom: 1rem;">
+        This event has not been assigned to any scenarios yet.
+    </p>
+    {% endif %}
+    
+    <!-- Add New Assignment Form -->
+    <div style="margin-top: 2rem; padding-top: 2rem; border-top: 1px solid #ddd;">
+        <h3>Add Scenario Assignment</h3>
+        <form method="POST" action="{{ url_for('add_scenario_assignment', event_id=event.id) }}">
+            <div style="display: grid; grid-template-columns: 2fr 1fr 2fr auto; gap: 1rem; align-items: end;">
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Scenario</label>
+                    <select name="scenario_id" required style="width: 100%; padding: 0.5rem;">
+                        <option value="">-- Select Scenario --</option>
+                        {% for scenario in available_scenarios %}
+                        <option value="{{ scenario.id }}">{{ scenario.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Weight</label>
+                    <input type="number" 
+                           name="weight" 
+                           min="-7" 
+                           max="7" 
+                           value="0"
+                           required
+                           style="width: 100%; padding: 0.5rem;">
+                </div>
+                
+                <div>
+                    <label style="display: block; margin-bottom: 0.5rem; font-weight: bold;">Reasoning (Optional)</label>
+                    <input type="text" 
+                           name="reasoning" 
+                           maxlength="100"
+                           style="width: 100%; padding: 0.5rem;">
+                </div>
+                
+                <div>
+                    <button type="submit" class="btn btn-success">Add</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+{% endblock %}

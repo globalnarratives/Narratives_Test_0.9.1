@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{{ narrative.name }} - Global Narratives</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <nav class="navbar">
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('list_institutions') }}">Institutions</a>
+            <a href="{{ url_for('list_actors') }}">Actors</a>
+            <a href="{{ url_for('list_narratives') }}">Narratives</a>
+            <a href="{{ url_for('list_events') }}">Events</a>
+        </nav>
+
+        <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-bottom: 1rem;">
+            <a href="{{ url_for('edit_narrative', id=narrative.id) }}" class="btn btn-primary">Edit Narrative</a>
+            <a href="{{ url_for('list_narratives') }}" class="btn btn-secondary">Back to Narratives</a>
+        </div>
+
+        <header class="page-header" style="border: none; padding-bottom: 0; margin-bottom: 2rem;">
+            <div style="padding: 1.5rem;">
+                <h1>{{ narrative.name }}</h1>
+                <p class="text-muted" style="margin-top: 0.5rem; font-size: 1.1rem;">{{ narrative.code }}</p>
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                <div class="flash-messages">
+                    {% for category, message in messages %}
+                        <div class="alert alert-{{ category }}">{{ message }}</div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+        {% endwith %}
+
+        <div class="content">
+            <div class="card">
+                <h2>Narrative Details</h2>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem;">
+                    <div>
+                        <div style="margin-bottom: 1.5rem;">
+                            <label style="font-weight: 600; display: block; margin-bottom: 0.25rem;">Objective Category (Tier 1):</label>
+                            <p style="margin: 0;">{{ narrative.objective_category_tier1 }}</p>
+                        </div>
+                        <div>
+                            <label style="font-weight: 600; display: block; margin-bottom: 0.25rem;">Objective Category (Tier 2):</label>
+                            <p style="margin: 0;">{{ narrative.objective_category_tier2 or 'N/A' }}</p>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="margin-bottom: 1.5rem;">
+                            <label style="font-weight: 600; display: block; margin-bottom: 0.25rem;">Date Started:</label>
+                            <p style="margin: 0;">{{ narrative.date_started.strftime('%Y-%m-%d') if narrative.date_started else 'Not specified' }}</p>
+                        </div>
+                        <div>
+                            <label style="font-weight: 600; display: block; margin-bottom: 0.25rem;">Created:</label>
+                            <p style="margin: 0;">{{ narrative.date_created.strftime('%Y-%m-%d %H:%M') }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            {% if narrative.description %}
+            <div class="card">
+                <h2>Description</h2>
+                <p>{{ narrative.description }}</p>
+            </div>
+            {% endif %}
+
+            <div class="card">
+                <h2>Principal Actors</h2>
+                {% if narrative.principal_actors %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Name</th>
+                                <th>Institution</th>
+                                <th>Title</th>
+                                <th>Country</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for actor in narrative.principal_actors %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('view_actor', id=actor.id) }}">
+                                        {{ actor.last_name.upper() }}, {{ actor.first_name }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('view_institution', id=actor.affiliation.id) }}">
+                                        {{ actor.affiliation.name }}
+                                    </a>
+                                </td>
+                                <td>{{ actor.title or 'No title' }}</td>
+                                <td>{{ actor.affiliation.country }}</td>
+                                <td>
+                                    <a href="{{ url_for('view_actor', id=actor.id) }}" class="btn btn-secondary">View</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-muted">No principal actors assigned to this narrative yet.</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h2>Associated Scenarios</h2>
+                {% if narrative.scenarios %}
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Scenario</th>
+                                <th>Current Probability</th>
+                                <th>Resolution Date</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for scenario in narrative.scenarios %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('view_scenario', id=scenario.id) }}">
+                                        {{ scenario.name }}
+                                    </a>
+                                </td>
+                                <td>{{ "%.1f"|format(scenario.current_probability * 100) }}%</td>
+                                <td>{{ scenario.resolution_date.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    {% if scenario.is_resolved %}
+                                        <span class="scenario-status status-resolved">Resolved</span>
+                                    {% elif scenario.is_active %}
+                                        <span class="scenario-status status-active">Active</span>
+                                    {% else %}
+                                        <span class="scenario-status status-expired">Expired</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <a href="{{ url_for('view_scenario', id=scenario.id) }}" class="btn btn-secondary">View</a>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                {% else %}
+                    <p class="text-muted">No scenarios associated with this narrative yet.</p>
+                {% endif %}
+            </div>
+
+            <div class="card">
+                <h2>Delete Narrative</h2>
+                <p class="text-muted">Delete this narrative. This action cannot be undone.</p>
+                <form method="POST" action="{{ url_for('delete_narrative', id=narrative.id) }}" 
+                      onsubmit="return confirm('Are you sure you want to delete {{ narrative.name }}? This action cannot be undone.');">
+                    <button type="submit" class="btn btn-danger">Delete Narrative</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
